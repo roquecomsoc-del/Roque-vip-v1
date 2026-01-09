@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Roque Auxilio V1</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        body{background:#0c0c0c;display:flex;height:100vh;align-items:center;justify-content:center}
+        .login,.panel{width:420px;padding:30px;border-radius:12px;background:#111;border:2px solid #6a0dad;box-shadow:0 0 25px #6a0dad}
+        h2{text-align:center;color:#9d4edd;margin-bottom:25px;font-size:26px}
+        input[type=text],input[type=password]{width:100%;padding:12px;margin:10px 0;border:none;border-radius:6px;background:#1e1e1e;color:#fff;font-size:14px}
+        input[type=range]{width:100%;margin:8px 0}
+        button{width:100%;padding:12px;border:none;border-radius:6px;background:#6a0dad;color:#fff;font-weight:bold;cursor:pointer;font-size:16px;transition:.3s;margin-top:8px}
+        button:hover{background:#9d4edd}
+        .row{display:flex;justify-content:space-between;align-items:center;margin:14px 0;color:#ccc}
+        .toggle{position:relative;width:46px;height:24px;background:#222;border-radius:12px;cursor:pointer}
+        .toggle input{display:none}
+        .slider{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#6a0dad;border-radius:50%;transition:.3s}
+        .toggle input:checked+.slider{transform:translateX(22px);background:#ff0033}
+        .inject{background:#ff0033}
+        .inject:hover{background:#ff3366}
+        .abrir{background:#00c853}
+        .abrir:hover{background:#00e676}
+        #painel{display:none}
+        .fov-box{background:#1e1e1e;padding:10px;border-radius:6px;margin-bottom:10px}
+        .fov-val{color:#9d4edd;font-weight:bold}
+    </style>
+</head>
+<body>
+    <div class="login" id="login">
+        <h2>Roque Auxilio V1</h2>
+        <input id="user" placeholder="Login">
+        <input id="pass" type="password" placeholder="Senha">
+        <button onclick="entrar()">Entrar</button>
+    </div>
+
+    <div class="panel" id="painel">
+        <h2>Roque Auxilio V1</h2>
+        
+        <div class="fov-box">
+            <label>Campo de Visão (FOV): <span class="fov-val" id="fovVal">180</span>°</label>
+            <input type="range" id="aimfov" min="0" max="360" value="180" oninput="document.getElementById('fovVal').textContent=this.value">
+        </div>
+
+        <div class="row">
+            <span>AimBot</span>
+            <label class="toggle"><input id="aimbot" type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="row">
+            <span>ESP Box</span>
+            <label class="toggle"><input id="espbox" type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="row">
+            <span>ESP Line</span>
+            <label class="toggle"><input id="espline" type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="row">
+            <span>Aim Lock</span>
+            <label class="toggle"><input id="aimlock" type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="row">
+            <span>Bypass Anti-Ban</span>
+            <label class="toggle"><input id="bypass" type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <button class="abrir" onclick="abrirFF()">Abrir Free Fire Max</button>
+        <button class="inject" onclick="injetar()">Injetar no Free Fire Max 2.117.1</button>
+    </div>
+
+    <script>
+        function entrar(){
+            const u=document.getElementById('user').value;
+            const s=document.getElementById('pass').value;
+            if(u==='Roque'&&s==='roquevip'){
+                document.getElementById('login').style.display='none';
+                document.getElementById('painel').style.display='block';
+            }else{
+                alert('Login ou senha incorretos.');
+            }
+        }
+        function abrirFF(){
+            // Android: intent explícito para o pacote do FF Max
+            location.href='intent:#Intent;package=com.dts.freefiremax;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10100000;end';
+            // Windows: tenta abrir pelo protocolo custom ou executável
+            if(navigator.userAgent.includes('Windows')){
+                fetch('roque://abrirff').catch(()=>{});
+                require('child_process').exec('"C:\\Program Files\\BlueStacks_nxt\\HD-Player.exe" --instance Pie64 --cmd launchApp --package "com.dts.freefiremax"');
+            }
+        }
+        function injetar(){
+            const cfg={
+                aimbot:document.getElementById('aimbot').checked,
+                aimfov:parseInt(document.getElementById('aimfov').value),
+                espbox:document.getElementById('espbox').checked,
+                espline:document.getElementById('espline').checked,
+                aimlock:document.getElementById('aimlock').checked,
+                bypass:document.getElementById('bypass').checked,
+                cor_esp:'#6a0dad',
+                cor_ativo:'#ff0033'
+            };
+            fetch('http://localhost:36721/inject',{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(cfg)
+            }).then(r=>r.text()).then(console.log);
+            alert('Auxílios injetados no FF Max 2.117.1!');
+        }
+    </script>
+</body>
+</html>
